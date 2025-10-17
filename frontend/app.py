@@ -86,7 +86,7 @@ SELECTED_XOO_OBJ = ''
 MEM_TOTAL = 0
 MEM_USED = 0
 MEM_FREE = 0
-PROMPT = "A famous quote"
+PROMPT = "What are some fun hobbies I can try that do not require a lot of equipment or money?"
 SEARCH_INPUT_TS = 0
 SEARCH_INPUT_THRESHOLD = 10
 SEARCH_REQUEST_TIMEOUT = 3
@@ -958,7 +958,13 @@ def get_vip_image_path(image_file):
     return f'{image_file}'
 
 
-def vip_generate(input_path,req_vers):  
+def vip_ver_change(vip_ver_currently_selected):
+    if vip_ver_currently_selected == 'Simple':
+        return f'Simple Lines'
+    return f'Complex Lines'
+
+
+def vip_generate(input_path,req_model,req_vers):  
     
     try:
 
@@ -2732,6 +2738,7 @@ def create_app():
                     btn_trellis_generate = gr.Button("IMAGE TO 3D")
 
 
+
                 btn_trellis_generate.click(
                     get_trellis_image_path,
                     trellis_input,
@@ -2758,17 +2765,34 @@ def create_app():
 
                 with gr.Row(visible=False) as row_vip_out:
                     vip_output = gr.Image(value=None, label="Image", show_label=False)
-                    vip_output_text = gr.Textbox(value="",visible=True)
+                    vip_output_text = gr.Textbox(value="",visible=False)
                 
                 with gr.Row(visible=True) as row_vip_input:
                     vip_image_input = gr.Image(value=None, label="Image", show_label=False, type="filepath")
         
-                    vip_image_input_path = gr.Textbox(visible=True)
-                    vip_req_vers = gr.Textbox(value="Complex Lines",visible=True)
+                    vip_image_input_path = gr.Textbox(visible=False)
         
                 with gr.Row() as row_video_generate:
                     btn_vip_generate = gr.Button("ERSTELLEN", variant="primary")
 
+                with gr.Row(visible=True) as row_vip_settings:
+                    with gr.Accordion(("Einstellungen"), open=False, visible=True) as acc_vip_settings:
+                        vip_model=gr.Dropdown([
+                            "amirgame197/Image-to-Drawing"
+                        ], label="Modell Name", info="Wähle ein AI Model aus")
+                        vip_ver_text = gr.Textbox(visible=True)
+                        vip_ver=gr.Radio(["Simple", "Complex"], value="Complex Lines", label="Select versiona")
+            
+            
+            
+            
+            vip_ver.change(
+                vip_ver_change,
+                vip_ver,
+                vip_ver_text
+            )
+            
+            
             btn_vip_generate.click(
                 get_vip_image_path,
                 vip_image_input,
@@ -2779,7 +2803,7 @@ def create_app():
                 row_vip_out
             ).then(
                 vip_generate,
-                [vip_image_input_path,vip_req_vers],
+                [vip_image_input_path,vip_model,vip_ver_text],
                 [vip_output,vip_output_text]
             )
         
